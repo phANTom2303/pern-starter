@@ -6,6 +6,7 @@ import { logger } from '#config/logger.js';
 import { RESPONSE_CODES } from '#lib/common.js';
 import { initRedis } from '#config/redis.js';
 import { AppError } from '#lib/errors.js';
+import taskRouter from '#routes/task.routes.js';
 
 const app = express();
 
@@ -13,13 +14,15 @@ const app = express();
 app.use(helmet());
 app.use(cors({
     origin: process.env.CLIENT_URL,
-    methods: ['GET', 'POST', 'PUT', 'DELETE'],
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'],
     allowedHeaders: ['Content-Type', 'Authorization']
 }));
 app.use(express.json()); // Parse incoming JSON payloads
 
 await initRedis();
 
+// ── Route Mounts ────────────────────────────────────────────────────
+app.use('/api/tasks', taskRouter);
 
 // Global Error Handler (Good practice for a security platform)
 app.use((err, req, res, next) => {
